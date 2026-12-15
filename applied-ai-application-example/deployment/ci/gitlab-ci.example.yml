@@ -1,0 +1,69 @@
+# Example GitLab CI deploy pipeline for the backend, one job per environment.
+# It assumes a shell runner with Docker on the target host. Set OPENAI_API_KEY as a
+# masked CI/CD variable; never commit it. Copy this into your .gitlab-ci.yml and adapt.
+# Paths are relative to the project root (applied-ai-application-example/). If the project
+# sits in a subfolder of your repository, `cd` into it at the start of `script`.
+
+stages:
+  - deploy
+
+.deploy_backend: &deploy_backend
+  stage: deploy
+  script:
+    - echo "Building ${DOCKER_IMAGE}"
+    - docker build -t "${DOCKER_IMAGE}" -f deployment/docker/backend.Dockerfile .
+    - echo "Replacing ${DOCKER_CONTAINER}"
+    - docker rm -f "${DOCKER_CONTAINER}" || true
+    - >
+      docker run -d
+      --restart unless-stopped
+      --name "${DOCKER_CONTAINER}"
+      -p "${HOST_PORT}:8000"
+      -e APP_NAME="${APP_NAME}"
+      -e ENVIRONMENT="${ENVIRONMENT}"
+      -e ROOT_PATH="${ROOT_PATH}"
+      -e API_PREFIX="${API_PREFIX}"
+      -e OPENAI_API_KEY="${OPENAI_API_KEY}"
+      -e OPENAI_MODEL="${OPENAI_MODEL}"
+      "${DOCKER_IMAGE}"
+  after_script:
+    - docker image prune -f || true
+
+.backend_variables: &backend_variables
+  APP_NAME: "Applied AI Application Example"
+  API_PREFIX: "/api/v1"
+  ROOT_PATH: ""
+
+deploy_dev:
+  <<: *deploy_backend
+  variables:
+    <<: *backend_variables
+    DOCKER_CONTAINER: "applied-ai-backend-dev"
+    DOCKER_IMAGE: "applied-ai-backend:dev"
+    ENVIRONMENT: "development"
+    HOST_PORT: "8001"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+
+deploy_staging:
+  <<: *deploy_backend
+  variables:
+    <<: *backend_variables
+    DOCKER_CONTAINER: "applied-ai-backend-staging"
+    DOCKER_IMAGE: "applied-ai-backend:staging"
+    ENVIRONMENT: "staging"
+    HOST_PORT: "8002"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "staging"
+
+deploy_production:
+  <<: *deploy_backend
+  variables:
+    <<: *backend_variables
+    DOCKER_CONTAINER: "applied-ai-backend-prod"
+    DOCKER_IMAGE: "applied-ai-backend:prod"
+    ENVIRONMENT: "production"
+    HOST_PORT: "8000"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual

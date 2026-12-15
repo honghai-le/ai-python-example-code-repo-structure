@@ -1,0 +1,19 @@
+# Training config for the support-ticket intent classifier.
+# Relative paths are resolved against the project root (ai-trainer-example/).
+experiment_name: intent-classifier
+seed: 42
+
+data:
+  path: data/raw/support_tickets.csv
+  text_column: text
+  label_column: label
+  test_size: 0.25
+
+model:
+  max_features: 5000
+  ngram_range: [1, 2]
+  C: 10.0
+  max_iter: 1000
+
+output:
+  dir: artifacts

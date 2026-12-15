@@ -1,0 +1,26 @@
+# Run from the project root (applied-ai-application-example/):
+#   docker compose -f deployment/docker-compose.yml up --build
+# Paths below are relative to this file, so ".." is the project root.
+name: applied-ai-application-example
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deployment/docker/backend.Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      ENVIRONMENT: development
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deployment/docker/frontend.Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Applied AI Application Example</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app__header">
+        <div>
+          <h1>Applied AI Application Example</h1>
+          <p class="app__subtitle">A minimal chat UI talking to the FastAPI backend in <code>src/</code>.</p>
+        </div>
+        <span id="status" class="status status--unknown" title="Backend health">checking…</span>
+      </header>
+
+      <section id="messages" class="messages" aria-live="polite">
+        <p class="messages__empty">Ask something to start the conversation.</p>
+      </section>
+
+      <form id="chat-form" class="composer">
+        <textarea
+          id="message"
+          name="message"
+          rows="3"
+          placeholder="Type a message. Press Enter to send, Shift+Enter for a new line."
+          required
+        ></textarea>
+        <div class="composer__actions">
+          <label class="composer__toggle">
+            <input id="stream" type="checkbox" checked />
+            Stream response
+          </label>
+          <button id="reset" type="button" class="button button--ghost">New chat</button>
+          <button id="send" type="submit" class="button">Send</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- config.js sets window.APP_CONFIG; the Docker image replaces it (see deployment/). -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
